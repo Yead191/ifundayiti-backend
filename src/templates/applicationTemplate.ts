@@ -103,12 +103,13 @@ export const applicationStatusUpdate = (values: IApplicationStatusUpdate) => {
     statusText = 'Under Review';
     statusStyle = 'background-color: #dbeafe; color: #1e40af;';
   } else if (values.status === 'approved') {
-    statusText = 'Approved';
+    // "approved" is the Top 10 shortlist stage — NOT grant approval.
+    statusText = 'Top 10 Applicants';
     statusStyle = 'background-color: #d1fae5; color: #065f46;';
     messageDetailHtml = `
       <div style="margin-top: 24px; padding: 16px; background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px;">
         <p style="font-size: 15px; color: #065f46; margin: 0; line-height: 1.5; text-align: center;">
-          🎉 <strong>Congratulations!</strong> Your application has been approved. The team will contact you soon with the next steps.
+          🎉 <strong>Congratulations!</strong> Your application has been selected among the <strong>Top 10 Applicants</strong>. Please note that this is not a final grant decision — the selection process is still ongoing. The team will contact you soon with the next steps.
         </p>
       </div>
     `;
@@ -124,12 +125,24 @@ export const applicationStatusUpdate = (values: IApplicationStatusUpdate) => {
       `;
     }
   } else if (values.status === 'finalist') {
-    statusText = 'Finalist';
+    // "finalist" is the Top 5 stage — still NOT grant approval.
+    statusText = 'Top 5 Finalists';
     statusStyle = 'background-color: #fef3c7; color: #92400e;';
     messageDetailHtml = `
       <div style="margin-top: 24px; padding: 16px; background-color: #fffbeb; border: 1px solid #fde68a; border-radius: 8px;">
         <p style="font-size: 15px; color: #92400e; margin: 0; line-height: 1.5; text-align: center;">
-          ✨ <strong>Exciting News!</strong> Your application has progressed to the <strong>Finalist</strong> stage. Congratulations on making it this far!
+          ✨ <strong>Exciting News!</strong> Your application has advanced to the <strong>Top 5 Finalists</strong>. Congratulations on making it this far! Please note that this is not a final grant decision — winners will be announced at the end of the selection process.
+        </p>
+      </div>
+    `;
+  } else if (values.status === 'top3') {
+    // Top 3 stage — still NOT grant approval.
+    statusText = 'Top 3 Finalists';
+    statusStyle = 'background-color: #ede9fe; color: #5b21b6;';
+    messageDetailHtml = `
+      <div style="margin-top: 24px; padding: 16px; background-color: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 8px;">
+        <p style="font-size: 15px; color: #5b21b6; margin: 0; line-height: 1.5; text-align: center;">
+          🌟 <strong>Outstanding!</strong> Your application has advanced to the <strong>Top 3 Finalists</strong>. Please note that this is not a final grant decision — the winner will be announced at the end of the selection process.
         </p>
       </div>
     `;

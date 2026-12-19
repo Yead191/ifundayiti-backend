@@ -176,6 +176,7 @@ const applicationSchema = new Schema<IApplication, ApplicationModel>(
         'approved',
         'rejected',
         'finalist',
+        'top3',
         'winner',
         'archived',
       ],

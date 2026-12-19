@@ -3,7 +3,8 @@ export const APPLICATION_STATUS = {
     UNDER_REVIEW: 'underReview',
     APPROVED: 'approved',
     REJECTED: 'rejected',
-    FINALIST: 'finalist',
+    FINALIST: 'finalist', // Top 5
+    TOP3: 'top3', // Top 3
     WINNER: 'winner',
     ARCHIVED: 'archived',
 } as const;
@@ -23,17 +24,25 @@ export const STATUS_TRANSITIONS = {
     APPLICATION_STATUS.REJECTED,
   ],
 
-  // Shortlisted: can elevate to finalist or reject at this stage
+  // Top 10 ("approved"): can elevate to Top 5 or be eliminated
   [APPLICATION_STATUS.APPROVED]: [
     APPLICATION_STATUS.FINALIST,
     APPLICATION_STATUS.REJECTED,
   ],
 
-  // Finalist: can revert to approved if re-evaluated.
+  // Top 5 ("finalist"): can elevate to Top 3, revert to Top 10, or be eliminated
+  [APPLICATION_STATUS.FINALIST]: [
+    APPLICATION_STATUS.TOP3,
+    APPLICATION_STATUS.APPROVED,
+    APPLICATION_STATUS.REJECTED,
+  ],
+
+  // Top 3: can revert to Top 5 or be eliminated.
   // NOTE: WINNER is intentionally NOT listed here — winner selection
   // is a separate process via the /winner-selection/:id endpoint.
-  [APPLICATION_STATUS.FINALIST]: [
-    APPLICATION_STATUS.APPROVED,
+  [APPLICATION_STATUS.TOP3]: [
+    APPLICATION_STATUS.FINALIST,
+    APPLICATION_STATUS.REJECTED,
   ],
 
   // Winner: only move to archived once grant cycle concludes

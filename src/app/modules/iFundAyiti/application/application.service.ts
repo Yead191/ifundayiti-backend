@@ -102,21 +102,38 @@ const getAllApplicationsFromDB = async (
   user: JwtPayload,
   query: Record<string, any>,
 ) => {
-  const initQuery = [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN].includes(
+  const isAdmin = [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN].includes(
     user?.role,
-  )
+  );
+  const initQuery = isAdmin
     ? {}
     : {
         status: {
-          $in: [APPLICATION_STATUS.WINNER, APPLICATION_STATUS.FINALIST],
+          $in: [
+            APPLICATION_STATUS.WINNER,
+            APPLICATION_STATUS.FINALIST,
+            APPLICATION_STATUS.TOP3,
+          ],
         },
       };
+
+  // Publicly, Top 3 applicants are still finalists — keep them on the
+  // public finalists listing when it asks for status=finalist.
+  const effectiveQuery =
+    !isAdmin && query.status === APPLICATION_STATUS.FINALIST
+      ? {
+          ...query,
+          status: {
+            $in: [APPLICATION_STATUS.FINALIST, APPLICATION_STATUS.TOP3],
+          },
+        }
+      : query;
 
   const qb = new QueryBuilder(
     Application.find(initQuery).select(
       'personal contact grant status createdAt applicationPeriod projectGallery awardedAmount successStory background quote',
     ),
-    query,
+    effectiveQuery,
   )
     .search(['personal.name', 'contact.email', 'identification.nationalId'])
     .filter()
@@ -290,11 +307,11 @@ const winnerSelection = async (
     );
   }
 
-  // check if application is eligible for winner selection (must be a finalist)
-  if (application.status !== APPLICATION_STATUS.FINALIST) {
+  // check if application is eligible for winner selection (must be in the Top 3)
+  if (application.status !== APPLICATION_STATUS.TOP3) {
     throw new ApiError(
       StatusCodes.BAD_REQUEST,
-      `Only finalists can be selected as a winner. Current status is "${application.status}".`,
+      `Only Top 3 applicants can be selected as a winner. Current status is "${application.status}".`,
     );
   }
   const isWinnerExist = await Application.findOne({
@@ -610,6 +627,7 @@ const getApplicationStatusStatsFromDB = async () => {
     approved: 'Approved',
     rejected: 'Rejected',
     finalist: 'Finalist',
+    top3: 'Top 3',
     winner: 'Winner',
     archived: 'Archived',
   };

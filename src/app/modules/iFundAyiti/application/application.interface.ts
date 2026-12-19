@@ -5,6 +5,7 @@ export type TApplicationStatus =
   | 'approved'
   | 'rejected'
   | 'finalist'
+  | 'top3'
   | 'winner'
   | 'archived';
 

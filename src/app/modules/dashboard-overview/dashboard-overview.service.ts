@@ -15,6 +15,7 @@ const getDashboardOverview = async () => {
     approved,
     rejected,
     finalist,
+    top3,
     winner,
     archived,
   ] = await Promise.all([
@@ -24,6 +25,7 @@ const getDashboardOverview = async () => {
     Application.countDocuments({ status: 'approved' }),
     Application.countDocuments({ status: 'rejected' }),
     Application.countDocuments({ status: 'finalist' }),
+    Application.countDocuments({ status: 'top3' }),
     Application.countDocuments({ status: 'winner' }),
     Application.countDocuments({ status: 'archived' }),
   ]);
@@ -35,6 +37,7 @@ const getDashboardOverview = async () => {
     approved,
     rejected,
     finalist,
+    top3,
     winner,
     archived,
   };
