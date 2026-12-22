@@ -117,17 +117,20 @@ const getAllApplicationsFromDB = async (
         },
       };
 
-  // Publicly, Top 3 applicants are still finalists — keep them on the
-  // public finalists listing when it asks for status=finalist.
-  const effectiveQuery =
-    !isAdmin && query.status === APPLICATION_STATUS.FINALIST
-      ? {
-          ...query,
-          status: {
-            $in: [APPLICATION_STATUS.FINALIST, APPLICATION_STATUS.TOP3],
-          },
-        }
-      : query;
+  // Top 3 applicants are still finalists on the public website.
+  // - `stage=finalists` returns Top 5 + Top 3 for any caller (the website
+  //   sends the visitor's token, so an admin browsing the site is "admin").
+  // - Non-admin `status=finalist` is widened too, for older clients.
+  const { stage, ...restQuery } = query;
+  const finalistStages = {
+    $in: [APPLICATION_STATUS.FINALIST, APPLICATION_STATUS.TOP3],
+  };
+  let effectiveQuery: Record<string, any> = restQuery;
+  if (stage === 'finalists') {
+    effectiveQuery = { ...restQuery, status: finalistStages };
+  } else if (!isAdmin && restQuery.status === APPLICATION_STATUS.FINALIST) {
+    effectiveQuery = { ...restQuery, status: finalistStages };
+  }
 
   const qb = new QueryBuilder(
     Application.find(initQuery).select(
